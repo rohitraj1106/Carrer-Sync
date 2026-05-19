@@ -1,0 +1,86 @@
+openapi: 3.0.3
+info:
+  title: CareerSync API
+  version: 0.1.0
+servers:
+  - url: http://localhost:5000/api/v1
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: API status
+  /auth/register:
+    post:
+      summary: Register a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+      responses:
+        "201":
+          description: Registered user and token
+  /auth/login:
+    post:
+      summary: Log in
+      responses:
+        "200":
+          description: Authenticated user and token
+  /resumes/upload:
+    post:
+      summary: Upload and parse a resume
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [resume]
+              properties:
+                resume:
+                  type: string
+                  format: binary
+                rawText:
+                  type: string
+      responses:
+        "201":
+          description: Parsed resume
+  /analysis:
+    post:
+      summary: Create a gap analysis
+      security:
+        - bearerAuth: []
+      responses:
+        "201":
+          description: Gap report
+    get:
+      summary: List gap analyses
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Report list
+  /advisor/chat:
+    post:
+      summary: Send a career advisor message
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Advisor reply
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
